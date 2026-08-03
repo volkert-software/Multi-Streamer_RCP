@@ -93,6 +93,8 @@ message MsgCorvidKONADevice {
     int32 NumberInputChannels = 8;
     int32 NumberOutputChannels = 9;
     int32 MaxAvailableEmbeddedAudioChannels = 10;
+
+	repeated MsgVideoSetting VideoSettings = 15;
 }
 
 message MsgEpochKronosDevice {
@@ -107,6 +109,8 @@ message MsgEpochKronosDevice {
     int32 NumberInputChannels = 8;
     int32 NumberOutputChannels = 9;
     int32 MaxAvailableEmbeddedAudioChannels = 10;
+
+	repeated MsgVideoSetting VideoSettings = 15;
 }
 
 message MsgReportDevices {
