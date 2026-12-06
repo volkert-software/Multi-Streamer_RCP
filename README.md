@@ -1,16 +1,16 @@
 Multi-Streamer -- Remote Control Protocol
 =========================================
 
-In the following you find an overview about the main concept and technical details how each Multi-Streamer instance (both the command line and the graphical version) can be observed as well as manipulated from a distant PC/server via a designated protocol. This protocol consists of special messages and timeout specifications which both are part of each running Multi-Streamer instance.
+In the following you find an overview of the main concept and technical details how each Multi-Streamer instance (both the command line and the graphical version) can be observed as well as manipulated from a distant PC/server via a designated protocol. This protocol consists of special messages and timeout specifications which both are part of each running Multi-Streamer instance.
 
 # 1. Core concept
-* **Client/Server**: The remote control protocol is based  on a classical client-server architecture and uses TCP for communication. The role of a **client** is to observe/control the resources (devices, streams, statistics, ..) located on the **server** side during a remote control session. Each of these season has a defined start and end time point. But there can always be multiple seasons running so that a server instance handles multiple clients at the same time while keeping its internal data always in a consistent state.
-* **Auto Detection**: All running server instances in a LAN can be detected by local potential clients in almost real-time. For this purpose, the remote control protocol contains so-called **"beacon"** messages which are periodically sent by each server instance via UDP and are received by local clients. Such a message contains all neccessarry data to start a new remote control session with the corresponding server.
-* **Periodic Reports**: As soon as a client has successfully started a new remote control session with a server, the server starts to send periodic reports towards the client containing an overview about all server-side available devices, input streams and corresponding output streams. With this data a client creates and maintains its own overview about the status of the reporting server.
-* **Request/Response**: The remote control protocol supports "actions". For example, a client can instruct a server to **add** or **remove inputs**. The same is possible for outputs. Each of these actions consists of a **request** message, which is send from a client to the server, and a subsequent **response** message, wich is send from the server to the client in return. The request describes the desired action and the response transmits the action result from the server to the client. Subsequently, the periodic reports inform all clients about server internal changes.
+* **Client/Server**: The remote control protocol is based on a classical client-server architecture and uses TCP for communication. The role of a **client** is to observe/control the resources (devices, streams, statistics, ..) located on the **server** side during a remote control session. Each of these sessions has a defined start and end time point. But there can always be multiple sessions running so that a server instance handles multiple clients at the same time while keeping its internal data always in a consistent state.
+* **Auto Detection**: All running server instances in a LAN can be detected by local potential clients in almost real-time. For this purpose, the remote control protocol contains so-called **"beacon"** messages which are periodically sent by each server instance via UDP and are received by local clients. Such a message contains all necessary data to start a new remote control session with the corresponding server.
+* **Periodic Reports**: As soon as a client has successfully started a new remote control session with a server, the server starts to send periodic reports towards the client containing an overview of all server-side available devices, input streams and corresponding output streams. With this data a client creates and maintains its own overview of the status of the reporting server.
+* **Request/Response**: The remote control protocol supports "actions". For example, a client can instruct a server to **add** or **remove inputs**. The same is possible for outputs. Each of these actions consists of a **request** message, which is sent from a client to the server, and a subsequent **response** message, which is sent from the server to the client in return. The request describes the desired action and the response transmits the action result from the server to the client. Subsequently, the periodic reports inform all clients about server internal changes.
 
 # 2. Protocol packets
-* **Structure**: Each packet of the remote control protocol consists of a small proprietary header with a fixed size of different elements, followed by a Google Protobuf data block with variable length. The following gives a detailed overview about the general structure of each message.
+* **Structure**: Each packet of the remote control protocol consists of a small proprietary header with a fixed size of different elements, followed by a Google Protobuf data block with variable length. The following gives a detailed overview of the general structure of each message.
 
 <pre>
 
@@ -41,18 +41,18 @@ In the following you find an overview about the main concept and technical detai
 
 ## 2.1 Packet elements
 All the following elements are stored in network byte order within a protocol packet:
-* **V** and **S**: This is a "magic code" to identify a protocol related packet. Although this is not 100% safe, it is better than having nothing to differentiate the remote control protcol from other transmissions.
+* **V** and **S**: This is a "magic code" to identify a protocol related packet. Although this is not 100% safe, it is better than having nothing to differentiate the remote control protocol from other transmissions.
 * **Type**: With this element the general message type is selected. Possible values range from 0 to 65535.
-* **Version**: Since a protocol may vary over the years, this message lement is needed to differentiate between the different versions of the applied protocol definition. The current version is 0x13, which represents version "1.3".
-* **Transaction Id**: Whenever a client triggers an action a transaction in the server is started. Both the request and the response contain in this case the same transaction ID. Based on this, a client can for each received response identify the corresponding request itself has sent before.
-* **Sender Id**: This is a unique ID (typically a UUID) which exists for each sender in the network. Each message sender (both clients and servers) creates an own ID during its startup and use it for all outgoing messages. Based on this ID, a sender can be clearly identified. Also a returning sender or a sender visible via 2 or more network interfaces can be clearly identified as the same one.
+* **Version**: Since a protocol may vary over the years, this message element is needed to differentiate between the different versions of the applied protocol definition. The current version is 0x13, which represents version "1.3".
+* **Transaction Id**: Whenever a client triggers an action a transaction in the server is started. Both the request and the response contain in this case the same transaction ID. Based on this, a client can for each received response identify the corresponding request it has sent before.
+* **Sender Id**: This is a unique ID (typically a UUID) which exists for each sender in the network. Each message sender (both clients and servers) creates its own ID during its startup and uses it for all outgoing messages. Based on this ID, a sender can be clearly identified. Also a returning sender or a sender visible via 2 or more network interfaces can be clearly identified as the same one.
 * **Overall Payload Size**: A transmitted Google Protobuf message can be split into multiple network packets where each packet transports one single message fragment. This value represents the overall size of the resulting Google Protobuf message.
-* **Fragment Payload Offset**: To be able to reconstruct the original Google Protobuf message at receiver side each fragment needs be clearly identified within the overall message. For this purpose, this element contains the offset from the start in the original message. For small messages (which do not demand for TCP packets bigger than 64 kB), this value can be 0.
+* **Fragment Payload Offset**: To be able to reconstruct the original Google Protobuf message at receiver side each fragment needs to be clearly identified within the overall message. For this purpose, this element contains the offset from the start in the original message. For small messages (which do not demand for TCP packets bigger than 64 kB), this value can be 0.
 * **Fragment Payload Size**: This element contains the size of the fragment and can be combined with the previous offset value in order to find the correct point where the transmitted fragment belongs to. With the help of these two values the original Google Protobuf message can be reconstructed and processed at receiver side. For small messages (which do not demand for TCP packets bigger than 64 kB), this value can be equal to the **Overall Payload Size**.
 * **Serialized Payload Data**: These bytes contain the actual fragment data which is used to reconstruct the original Google Protobuf message.
 
 ## 2.2 "Type"
-Like all streaming products from Volkert Software also Multi-Streamer uses internally the core library VASE ("Video Audio Stream Environment"). Due to this fact, the supported values for the "type" element are split into general VASE related ones and specialized Multi-Streamer specific ones. The boundary value between both ranges is 0x8000. The following lists all suppported values. Further details of the corresponding Google Protobuf message can be found in the individual "*.proto" file.
+Like all streaming products from Volkert Software, Multi-Streamer internally uses the core library VASE ("Video Audio Stream Environment"). Due to this fact, the supported values for the "type" element are split into general VASE related ones and specialized Multi-Streamer specific ones. The boundary value between both ranges is 0x8000. The following lists all supported values. Further details of the corresponding Google Protobuf message can be found in the individual "*.proto" file.
 
 ### 2.2.1 VASE related values
 <code>
@@ -116,15 +116,15 @@ Like all streaming products from Volkert Software also Multi-Streamer uses inter
         INPUT_RESET_MPEGTS_STATISTICS                  = 0x162
 
         /**********************
-         * SET INPUT ATTRBUTES
+         * SET INPUT ATTRIBUTES
          **********************/
-        INPUT_DATA_FOWARDING_SET_MUTED                 = 0x171
-        INPUT_DATA_FOWARDING_SET_PAUSED                = 0x172
-        INPUT_SEEK_TO_POSITON                          = 0x173
-        INPUT_SEEK_TO_POSITON_RESPONSE                 = 0x174
+        INPUT_DATA_FORWARDING_SET_MUTED                = 0x171
+        INPUT_DATA_FORWARDING_SET_PAUSED               = 0x172
+        INPUT_SEEK_TO_POSITION                         = 0x173
+        INPUT_SEEK_TO_POSITION_RESPONSE                = 0x174
         
         /**********************
-         * PLAYBACK ATTRBUTES
+         * PLAYBACK ATTRIBUTES
          **********************/
         INPUT_PLAYBACK_SET_PAUSED                      = 0x181
         INPUT_PLAYBACK_SET_PREBUFFER_AVOID_STALLING    = 0x182
@@ -140,7 +140,7 @@ Like all streaming products from Volkert Software also Multi-Streamer uses inter
         REMOVE_FLOW_ROUTER_INPUT_SOURCE                = 0x603
 
         /**********************
-         * FLOW ROUTER ATTRBUTES
+         * FLOW ROUTER ATTRIBUTES
          **********************/
         SET_FLOW_ROUTER_INPUT_PRIORITY                 = 0x611
         SET_FLOW_ROUTER_INPUT_COND_DEACTIVATION_ON_EOI = 0x612
@@ -160,9 +160,9 @@ Like all streaming products from Volkert Software also Multi-Streamer uses inter
         REMOVE_OUTPUT_RESPONSE                         = 0x252
         
         /**********************
-         * SET OUTPUT ATTRBUTES
+         * SET OUTPUT ATTRIBUTES
          **********************/
-        OUTPUT_DATA_FOWARDING_SET_PAUSED               = 0x272
+        OUTPUT_DATA_FORWARDING_SET_PAUSED              = 0x272
         
         /**********************
          * ADD SERVERS
@@ -183,7 +183,7 @@ Like all streaming products from Volkert Software also Multi-Streamer uses inter
         REVOKE_SERVER_PATH_RESPONSE                    = 0x452
         
         /**********************
-         * SET SERVER ATTRBUTES
+         * SET SERVER ATTRIBUTES
          **********************/
         SERVER_SET_MAX_CLIENT_COUNT                    = 0x472
         SERVER_SET_MAX_CLIENT_COUNT_RESPONSE           = 0x492
@@ -244,8 +244,8 @@ Like all streaming products from Volkert Software also Multi-Streamer uses inter
 
 # 3. Detecting a server instance in the LAN
 The following list contains a chronologically sorted list of the needed steps:
-* **server announces** its service: Each server instance sends periodically a so-called **"beacon"** message. It is encapsulated in a protocol packet (see 2.) which is send via **UDP** from **source port 9110** to **destination port 59110** along **all local network interfaces** of the underlying machine. Such a packet is send both to the IPv4 broadcast address **255.255.255.255** and the IPv6 address **ff02::1**.
-* **client receives** the announce: A typical client implementation listens on **all local network interfaces** for **UDP** packets which are sent to **destination port 59110** and destination IP address **255.255.255.255** or **ff02::1**. Each packet is parsed and the original **"beacon"** message gets extracted. The containing information (e.g., the management port at server side) can then be used for establishing a remote control session with the individual server.
+* **server announces** its service: Each server instance sends periodically a so-called **"beacon"** message. It is encapsulated in a protocol packet (see 2.) which is sent via **UDP** from **source port 9110** to **destination port 59110** along **all local network interfaces** of the underlying machine. Such a packet is sent both to the IPv4 broadcast address **255.255.255.255** and the IPv6 address **ff02::1**.
+* **client receives** the announce: A typical client implementation listens on **all local network interfaces** for **UDP** packets which are sent to **destination port 59110** and destination IP address **255.255.255.255** or **ff02::1**. Each packet is parsed and the original **"beacon"** message gets extracted. The contained information (e.g., the management port at server side) can then be used for establishing a remote control session with the individual server.
 
 # 4. Starting a remote control session
 A new session from a client to a server is started from the client side as follows:
@@ -255,19 +255,19 @@ A new session from a client to a server is started from the client side as follo
 If the log-in procedure was successful, a client is enabled to trigger several actions on the server. However, the remote control protocol does not specify that a server responds in the same order as requests were sent. For this purpose, the packet structure contains the element **transaction ID**, which can be used by a client to identify the originally sent request for each received response.
 
 # 5. Example: add a network input
-In the following a chronological order of needed steps are listed to start an additional network input at server side:
+The following steps, in chronological order, start an additional network input at server side:
 * (optional) **detect the server**: see 3. for details of this step
 * **start session**:  see 4. for details of this step
-* **send the request**: The client starts the action with a **"add network input"** message, which contains the following parameters:
+* **send the request**: The client starts the action with an **"add network input"** message, which contains the following parameters:
   * **url**:  This is a pure string containing the full address from where the stream should be pulled.
   * **network protocol parameters**: Additional parameters (e.g., SRT delay) can be given as key-value-pair list.
-  * **demuxer format**: This value can either be "auto" or it can explicitly select a demuxer format. (see appendix B for a list
+  * **demuxer format**: This value can either be "auto" or it can explicitly select a demuxer format (see appendix B for a list).
   * **decoder settings**: The client can instruct the server to activate or ignore video/audio sub streams in the new network input. Moreover, the client can select if the server should use software or hardware based video decoding by selecting a gpu.
-* **wait for response**: A server instance responds to each **"add network input"** message with a **"add input response"** message. The client needs to parse it and extract the result code (see appendix A for a list) from it.
+* **wait for response**: A server instance responds to each **"add network input"** message with an **"add input response"** message. The client needs to parse it and extract the result code (see appendix A for a list) from it.
 * **process response**: The **"add input response"** message contains besides the result code also the UUID of the created input at server side (if the action was successful). This ID can later be used to trigger further actions (e.g., to add outputs to this created input).
 
 # Appendix A: VASE result codes
-The following list gives an overview about the most important result codes:
+The following list gives an overview of the most important result codes:
 <code>
 
         VASE_OKAY_RECALL_NEEDED                          = 2     /* e.g., a connection attempt needs a retry */
