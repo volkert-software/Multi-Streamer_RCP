@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package VaseInfraStructure;
+
+// Values of the element "Type" in the header of each protocol packet, VASE range
+// 0x0000 to 0x7FFF (see README.md, section 2.2). The comment of each value names the
+// Google Protobuf message that is carried as payload.
+//
+// The value names are the type names of README.md with the prefix "VASE_MESSAGE_TYPE_".
+enum VaseMessageType {
+    VASE_MESSAGE_TYPE_UNSPECIFIED                                    = 0;
+    VASE_MESSAGE_TYPE_SERVER_BEACON                                  = 0x01;  // payload: MsgBeacon (sent via UDP)
+    VASE_MESSAGE_TYPE_CLIENT_ALIVE                                   = 0x02;  // payload: none defined in this repository
+
+    VASE_MESSAGE_TYPE_REPORT_SYSTEM                                  = 0x11;  // payload: MsgReportSystem
+    VASE_MESSAGE_TYPE_REPORT_SYSTEM_VOLATILES                        = 0x12;  // payload: MsgReportSystemVolatiles
+    VASE_MESSAGE_TYPE_REPORT_DEVICES                                 = 0x13;  // payload: MsgReportDevices
+    VASE_MESSAGE_TYPE_REPORT_DEVICES_VOLATILES                       = 0x14;  // payload: MsgReportDevicesVolatiles
+    VASE_MESSAGE_TYPE_REPORT_STREAMS                                 = 0x15;  // payload: MsgReportStreams
+    VASE_MESSAGE_TYPE_REPORT_STREAMS_VOLATILES                       = 0x16;  // payload: MsgReportStreamsVolatiles
+
+    VASE_MESSAGE_TYPE_LOGIN                                          = 0x23;  // payload: MsgLogin
+    VASE_MESSAGE_TYPE_LOGIN_RESPONSE                                 = 0x24;  // payload: MsgLoginResponse
+
+    VASE_MESSAGE_TYPE_FS_EXISTS                                      = 0x31;  // payload: MsgFsExists
+    VASE_MESSAGE_TYPE_FS_EXISTS_RESPONSE                             = 0x32;  // payload: MsgFsExistsResponse
+    VASE_MESSAGE_TYPE_FS_GET_WORKING_DIRECTORY                       = 0x33;  // payload: MsgFsGetWorkingDirectory
+    VASE_MESSAGE_TYPE_FS_GET_WORKING_DIRECTORY_RESPONSE              = 0x34;  // payload: MsgFsGetWorkingDirectoryResponse
+    VASE_MESSAGE_TYPE_FS_BROWSE_DIRECTORY                            = 0x35;  // payload: MsgFsBrowseDirectory
+    VASE_MESSAGE_TYPE_FS_BROWSE_DIRECTORY_RESPONSE                   = 0x36;  // payload: MsgFsBrowseDirectoryResponse
+    VASE_MESSAGE_TYPE_FS_CREATE_DIRECTORY                            = 0x37;  // payload: MsgFsCreateDirectory
+    VASE_MESSAGE_TYPE_FS_CREATE_DIRECTORY_RESPONSE                   = 0x38;  // payload: MsgFsCreateDirectoryResponse
+    VASE_MESSAGE_TYPE_FS_GET_PARENT_DIRECTORY                        = 0x39;  // payload: MsgFsGetParentDirectory
+    VASE_MESSAGE_TYPE_FS_GET_PARENT_DIRECTORY_RESPONSE               = 0x3A;  // payload: MsgFsGetParentDirectoryResponse
+    VASE_MESSAGE_TYPE_FS_GET_DESKTOP_DIRECTORY                       = 0x3B;  // payload: MsgFsGetDesktopDirectory
+    VASE_MESSAGE_TYPE_FS_GET_DESKTOP_DIRECTORY_RESPONSE              = 0x3C;  // payload: MsgFsGetDesktopDirectoryResponse
+
+    VASE_MESSAGE_TYPE_ADD_INPUT_FOR_NETWORK                          = 0x101; // payload: MsgAddNetworkInput
+    VASE_MESSAGE_TYPE_ADD_INPUT_FOR_URL                              = 0x102; // payload: MsgAddUrlInput
+    VASE_MESSAGE_TYPE_ADD_INPUT_FOR_LIVE_DEVICE_CAPTURING            = 0x103; // payload: MsgAddLiveDeviceCapturingInput
+    VASE_MESSAGE_TYPE_ADD_INPUT_FOR_NDI_STREAM                       = 0x105; // payload: MsgAddNdiInput
+    VASE_MESSAGE_TYPE_ADD_INPUT_FOR_DECKLINK_DEVICE_CAPTURING        = 0x106; // payload: MsgAddDeckLinkDeviceCapturingInput
+    VASE_MESSAGE_TYPE_ADD_INPUT_FOR_CORVIDKONA_DEVICE_CAPTURING      = 0x107; // payload: MsgAddCorvidKONADeviceCapturingInput
+    VASE_MESSAGE_TYPE_ADD_INPUT_FOR_EPOCHKRONOS_DEVICE_CAPTURING     = 0x108; // payload: MsgAddEpochKronosDeviceCapturingInput
+    VASE_MESSAGE_TYPE_REMOVE_INPUT                                   = 0x121; // payload: MsgRemoveInput
+    VASE_MESSAGE_TYPE_REMOVE_FLOW_ROUTER                             = 0x122; // payload: MsgRemoveFlowRouter
+    VASE_MESSAGE_TYPE_ADD_INPUT_RESPONSE                             = 0x151; // payload: MsgAddInputResponse
+    VASE_MESSAGE_TYPE_REMOVE_INPUT_RESPONSE                          = 0x152; // payload: MsgRemoveInputResponse
+    VASE_MESSAGE_TYPE_REMOVE_FLOW_ROUTER_RESPONSE                    = 0x153; // payload: MsgRemoveFlowRouterResponse
+
+    VASE_MESSAGE_TYPE_INPUT_RESET_NETWORK_STATISTICS                 = 0x161; // payload: MsgInputResetNetworkStatistics
+    VASE_MESSAGE_TYPE_INPUT_RESET_MPEGTS_STATISTICS                  = 0x162; // payload: MsgInputResetMpegTsStatistics
+
+    VASE_MESSAGE_TYPE_INPUT_DATA_FORWARDING_SET_MUTED                = 0x171; // payload: MsgInputDataForwardingSetMuted
+    VASE_MESSAGE_TYPE_INPUT_DATA_FORWARDING_SET_PAUSED               = 0x172; // payload: MsgInputDataForwardingSetPaused
+    VASE_MESSAGE_TYPE_INPUT_SEEK_TO_POSITION                         = 0x173; // payload: MsgInputSeekToPosition
+    VASE_MESSAGE_TYPE_INPUT_SEEK_TO_POSITION_RESPONSE                = 0x174; // payload: MsgInputSeekToPositionResponse
+
+    VASE_MESSAGE_TYPE_INPUT_PLAYBACK_SET_PAUSED                      = 0x181; // payload: MsgInputPlaybackSetPaused
+    VASE_MESSAGE_TYPE_INPUT_PLAYBACK_SET_PREBUFFER_AVOID_STALLING    = 0x182; // payload: MsgInputPlaybackSetPreBufferAutoAvoidPlaybackStalling
+    VASE_MESSAGE_TYPE_INPUT_PLAYBACK_SET_PREBUFFER_TIME              = 0x183; // payload: MsgInputPlaybackSetPreBufferTime
+    VASE_MESSAGE_TYPE_INPUT_PLAYBACK_MEDIA_PACKET                    = 0x190; // payload: MsgInputPlaybackMediaPacket
+    VASE_MESSAGE_TYPE_INPUT_PLAYBACK_SUBSCRIBE_TO_MEDIA_PACKETS      = 0x191; // payload: MsgInputPlaybackSubscribeToMediaPackets
+    VASE_MESSAGE_TYPE_INPUT_PLAYBACK_UNSUBSCRIBE_FROM_MEDIA_PACKETS  = 0x192; // payload: MsgInputPlaybackUnsubscribeFromMediaPackets
+
+    VASE_MESSAGE_TYPE_ACTIVATE_FLOW_ROUTER_INPUT_SOURCE              = 0x601; // payload: MsgFlowRouterActivateInputSource
+    VASE_MESSAGE_TYPE_REMOVE_FLOW_ROUTER_INPUT_SOURCE                = 0x603; // payload: MsgFlowRouterRemoveInputSource
+
+    VASE_MESSAGE_TYPE_SET_FLOW_ROUTER_INPUT_PRIORITY                 = 0x611; // payload: MsgFlowRouterSetInputPriority
+    VASE_MESSAGE_TYPE_SET_FLOW_ROUTER_INPUT_COND_DEACTIVATION_ON_EOI = 0x612; // payload: MsgFlowRouterSetInputCondDeactivationOnEOI
+
+    VASE_MESSAGE_TYPE_ADD_OUTPUT_FOR_NETWORK                         = 0x201; // payload: MsgAddNetworkOutput
+    VASE_MESSAGE_TYPE_ADD_OUTPUT_FOR_FILE_RECORDING                  = 0x202; // payload: MsgAddFileOutput
+    VASE_MESSAGE_TYPE_ADD_OUTPUT_FOR_NDI_STREAM                      = 0x205; // payload: MsgAddNdiOutput
+    VASE_MESSAGE_TYPE_ADD_OUTPUT_FOR_DECKLINK_DEVICE_PLAYBACK        = 0x206; // payload: MsgAddDeckLinkDevicePlaybackOutput
+    VASE_MESSAGE_TYPE_ADD_OUTPUT_FOR_CORVIDKONA_DEVICE_PLAYBACK      = 0x207; // payload: MsgAddCorvidKONADevicePlaybackOutput
+    VASE_MESSAGE_TYPE_ADD_OUTPUT_FOR_EPOCHKRONOS_DEVICE_PLAYBACK     = 0x208; // payload: MsgAddEpochKronosDevicePlaybackOutput
+    VASE_MESSAGE_TYPE_REMOVE_OUTPUT                                  = 0x221; // payload: MsgRemoveOutput
+    VASE_MESSAGE_TYPE_ADD_OUTPUT_RESPONSE                            = 0x251; // payload: MsgAddOutputResponse
+    VASE_MESSAGE_TYPE_REMOVE_OUTPUT_RESPONSE                         = 0x252; // payload: MsgRemoveOutputResponse
+
+    VASE_MESSAGE_TYPE_OUTPUT_DATA_FORWARDING_SET_PAUSED              = 0x272; // payload: MsgOutputDataForwardingSetPaused
+
+    VASE_MESSAGE_TYPE_ADD_SERVER                                     = 0x301; // payload: MsgAddServer
+    VASE_MESSAGE_TYPE_REMOVE_SERVER                                  = 0x321; // payload: MsgRemoveServer
+    VASE_MESSAGE_TYPE_ADD_SERVER_RESPONSE                            = 0x351; // payload: MsgAddServerResponse
+    VASE_MESSAGE_TYPE_REMOVE_SERVER_RESPONSE                         = 0x352; // payload: MsgRemoveServerResponse
+
+    VASE_MESSAGE_TYPE_PUBLISH_SERVER_PATH                            = 0x401; // payload: MsgPublishPath
+    VASE_MESSAGE_TYPE_REVOKE_SERVER_PATH                             = 0x421; // payload: MsgRevokePath
+    VASE_MESSAGE_TYPE_PUBLISH_SERVER_PATH_RESPONSE                   = 0x451; // payload: MsgPublishPathResponse
+    VASE_MESSAGE_TYPE_REVOKE_SERVER_PATH_RESPONSE                    = 0x452; // payload: MsgRevokePathResponse
+
+    VASE_MESSAGE_TYPE_SERVER_SET_MAX_CLIENT_COUNT                    = 0x472; // payload: MsgSetMaxClientCount
+    VASE_MESSAGE_TYPE_SERVER_SET_MAX_CLIENT_COUNT_RESPONSE           = 0x492; // payload: MsgSetMaxClientCountResponse
+
+    VASE_MESSAGE_TYPE_REMOVE_SERVER_SESSION                          = 0x501; // payload: MsgRemoveServerSession
+    VASE_MESSAGE_TYPE_REMOVE_SERVER_SESSION_RESPONSE                 = 0x551; // payload: MsgRemoveServerSessionResponse
+}

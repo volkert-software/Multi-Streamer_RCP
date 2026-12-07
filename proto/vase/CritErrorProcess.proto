@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package VaseInfraStructure;
+
+// Process that failed when VASE reported a critical error. Transported in the int32 field
+// "CritErrFailedProcess" of MsgMediaMuxerOutputVolatiles, the cause is given as result code in
+// the field "CritErrCause" (see enum VaseResultCode).
+//
+// The value names are the VASE names with the prefix "CRIT_ERROR_PROCESS_".
+enum CritErrorProcess {
+    CRIT_ERROR_PROCESS_UNKNOWN                       = 0;
+
+    // encode, mux, output
+    CRIT_ERROR_PROCESS_OPENING_MUXER                 = 1;  // could not open muxer
+    CRIT_ERROR_PROCESS_OPENING_ENCODER               = 2;  // could not open encoder
+    CRIT_ERROR_PROCESS_INITIALIZING_OUTPUT_STREAMS   = 3;  // could not initialize video stream
+    CRIT_ERROR_PROCESS_REINITIALIZING_OUTPUT_STREAMS = 4;  // could not reinitialize video stream
+    CRIT_ERROR_PROCESS_REINITIALIZING_AUDIO_OUTPUT   = 5;  // could not reinitialize audio stream
+    CRIT_ERROR_PROCESS_COMMUNICATING_VIA_NETWORK     = 6;  // could not communicate via network
+    CRIT_ERROR_PROCESS_PUBLISHING_DATA_VIA_NETWORK   = 7;  // could not publish data via network
+    CRIT_ERROR_PROCESS_WRITING_TO_FILE               = 8;  // could not write to file
+    CRIT_ERROR_PROCESS_WRITING_TO_DEVICE             = 9;  // could not write to device
+
+    // input, demux, decode
+    CRIT_ERROR_PROCESS_OPENING_DEVICE_INPUT          = 10; // could not open device input
+    CRIT_ERROR_PROCESS_OPENING_NETWORK_INPUT         = 11; // could not open network input
+    CRIT_ERROR_PROCESS_OPENING_DEMUXER               = 12; // could not open demuxer
+    CRIT_ERROR_PROCESS_OPENING_DECODER               = 13; // could not open decoder
+    CRIT_ERROR_PROCESS_TRANSFERING_FRAME_TO_CPU      = 14; // could not transfer video frame from gpu to cpu memory
+    CRIT_ERROR_PROCESS_REINITIALIZING_SOURCE         = 15; // could not reinitialize media source
+    CRIT_ERROR_PROCESS_INITIALIZING_INPUT_STREAMS    = 16; // could not initialize all input streams
+    CRIT_ERROR_PROCESS_READING_FROM_FILE             = 17; // could not read from file
+    CRIT_ERROR_PROCESS_READING_FROM_DEVICE           = 18; // could not read from device
+    CRIT_ERROR_PROCESS_READING_INPUT_PACKET          = 19; // could not read input packet
+    CRIT_ERROR_PROCESS_SWITCHING_INPUT_CHANNEL       = 20; // could not switch input channel
+}

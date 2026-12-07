@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package VaseInfraStructure;
+
+// Formats for demuxing and muxing (see README.md, appendix B). Used by
+// MsgAddNetworkInput.DemuxFormat, MsgMediaMuxerSettings.Format,
+// MsgMediaSource.DemuxerFormat and MsgMediaMuxer.MuxerFormat.
+//
+// The values are those of the enum MediaMuxerFormat of VASE, the value names are
+// its names with the prefix "CONTAINER_FORMAT_". The pseudo formats mark device
+// in- and outputs, NDI and capturing, which have no real container format.
+enum ContainerFormat {
+    CONTAINER_FORMAT_AUTO        = 0;
+    CONTAINER_FORMAT_ADTS        = 1;
+    CONTAINER_FORMAT_AVI         = 2;
+    CONTAINER_FORMAT_FLV         = 3;
+    CONTAINER_FORMAT_H264        = 4;
+    CONTAINER_FORMAT_HEVC        = 5;
+    CONTAINER_FORMAT_VVC         = 6;
+    CONTAINER_FORMAT_HLS         = 7;
+    CONTAINER_FORMAT_MATROSKA    = 8;
+    CONTAINER_FORMAT_M3U         = 9;
+    CONTAINER_FORMAT_M4V         = 10;
+    CONTAINER_FORMAT_MOV         = 11;
+    CONTAINER_FORMAT_MP3         = 12;
+    CONTAINER_FORMAT_MP4         = 13;
+    CONTAINER_FORMAT_MPEG        = 14;
+    CONTAINER_FORMAT_MPEGTS      = 15;
+    CONTAINER_FORMAT_MPEG_DASH   = 16;
+    CONTAINER_FORMAT_MXF         = 17;
+    CONTAINER_FORMAT_OGG         = 18;
+    CONTAINER_FORMAT_NDI         = 19; // pseudo format since it is hidden in the libndi implementation
+    CONTAINER_FORMAT_DECKLINK    = 20; // pseudo format for DeckLink playback
+    CONTAINER_FORMAT_CORVIDKONA  = 21; // pseudo format for Corvid/KONA playback
+    CONTAINER_FORMAT_EPOCHKRONOS = 22; // pseudo format for Epoch/Kronos playback
+    CONTAINER_FORMAT_DTADTU      = 23; // pseudo format for Dta/Dtu playback
+    CONTAINER_FORMAT_VIDAUDCAP   = 24; // pseudo format for Video/Audio live capturing
+    CONTAINER_FORMAT_SCREEN      = 25; // pseudo format for Screen/Window live capturing
+    CONTAINER_FORMAT_DVBCAP      = 26; // pseudo format for DVB capturing
+    CONTAINER_FORMAT_WEBM        = 27;
+    CONTAINER_FORMAT_WMV         = 28;
+    CONTAINER_FORMAT_FLAC        = 29;
+    CONTAINER_FORMAT_PCM         = 30; // e.g., used for ST2110 uncompressed audio
+    CONTAINER_FORMAT_RAWVIDEO    = 31; // e.g., used for ST2110 uncompressed video
+
+    // listed last because proto3 requires the value 0 as first entry
+    CONTAINER_FORMAT_UNKNOWN     = -1;
+}
