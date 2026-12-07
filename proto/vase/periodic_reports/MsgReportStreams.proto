@@ -267,7 +267,7 @@ message MsgMediaSource {
     bool AudioOpen = 10;
     bool DemuxerAvailable = 11;
     bool DemuxerOpen = 12;
-    int32 DemuxerFormat = 13;
+    int32 DemuxerFormat = 13; // see enum ContainerFormat
     string DemuxerImpl = 14;
     string InputContainerFormat = 15;
     string InputContainerFormatLong = 16;
@@ -348,7 +348,7 @@ message MsgMediaEncodingStream {
 	int32 InputContainerStreamId = 2;
 	int32 StreamID = 3;
 	MsgCodecParams CodecParams = 4;
-	int32 VideoBitrateCtrlAlgorithm = 14;
+	int32 VideoBitrateCtrlAlgorithm = 14; // see enum VideoBitrateControlAlgorithm
 	int32 ChromaSubSampling = 25;
 }
 
@@ -382,7 +382,7 @@ message MsgMediaCopyingStream {
 message MsgMediaMuxer {
     optional string SinkId = 1;
 	int32 MuxerId = 2;
-    int32 MuxerFormat = 3;
+    int32 MuxerFormat = 3; // see enum ContainerFormat
     string MuxerImpl = 4;
     bool isCopyingInputDataFromTheMediaSource = 5;
 	
@@ -435,7 +435,7 @@ message MsgMediaMuxerOutput {
     int32 SrtPeerPort = 101;
     string SrtLocalAddress = 102;
     int32 SrtLocalPort = 103;
-    // SRT - 1
+    // SRT - 2
     string SrtPeerAddress2 = 110;
     int32 SrtPeerPort2 = 111;
     string SrtLocalAddress2 = 112;
@@ -498,8 +498,8 @@ message MsgMediaMuxerOutputVolatiles {
     int64 FirstWrittenBufferTime = 7;
     int64 LastWrittenBufferTime = 8;
     int64 RunningTime = 9;
-    int32 CritErrCause = 10;
-    int32 CritErrFailedProcess = 11;
+    int32 CritErrCause = 10; // see enum VaseResultCode
+    int32 CritErrFailedProcess = 11; // see enum CritErrorProcess
     string CritErrMessage = 12;
     int64 CritErrTime = 13;
     
